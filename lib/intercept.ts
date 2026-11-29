@@ -14,7 +14,17 @@ function enableNetConnect(
   if (typeof matcher === 'string') {
     allowNetConnect = new RegExp(matcher)
   } else if (matcher instanceof RegExp) {
-    allowNetConnect = matcher
+    if (matcher.global || matcher.sticky) {
+      const pattern = new RegExp(matcher)
+      allowNetConnect = {
+        test: host => {
+          pattern.lastIndex = 0
+          return pattern.test(host)
+        },
+      }
+    } else {
+      allowNetConnect = matcher
+    }
   } else if (typeof matcher === 'function') {
     allowNetConnect = { test: matcher }
   } else {

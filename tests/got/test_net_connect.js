@@ -80,6 +80,18 @@ describe('`enableNetConnect()`', () => {
     )
   })
 
+  for (const flag of ['g', 'y']) {
+    it(`allows repeated requests with a regexp using the ${flag} flag`, async () => {
+      const { origin } = await servers.startHttpServer((request, response) => {
+        response.end()
+      })
+      nock.enableNetConnect(new RegExp('localhost:', flag))
+
+      await got(origin)
+      await got(origin)
+    })
+  }
+
   it('enables real HTTP request only for specified domain, via function', async () => {
     const onResponse = sinon.spy()
     const { origin } = await servers.startHttpServer((request, response) => {
